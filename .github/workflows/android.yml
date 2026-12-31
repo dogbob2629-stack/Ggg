@@ -38,6 +38,9 @@ jobs:
           gradle-version: "8.7"
 
       - name: Run unit tests and build both clients
+        env:
+          SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+          SUPABASE_PUBLISHABLE_KEY: ${{ vars.SUPABASE_PUBLISHABLE_KEY }}
         run: >-
           gradle --no-daemon --stacktrace
           testLiteDebugUnitTest

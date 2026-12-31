@@ -1,6 +1,7 @@
 package com.litestrike.mobile;
 
 import android.content.Context;
+import android.content.Intent;
 import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.Paint;
@@ -122,6 +123,7 @@ public final class GameView extends View {
         c.drawRect(0, h * 0.53f, w, h, paint);
 
         drawText(c, "LITESTRIKE", w * 0.5f, h * 0.19f, h * 0.105f, Color.rgb(65, 220, 255), true, Paint.Align.CENTER);
+        drawMenuButton(c, "АККАУНТ / ВХОД", w * 0.78f, h * 0.07f, w * 0.20f, h * 0.09f);
         drawText(c, "КЛИЕНТ " + ClientProtocol.editionLabel() + " · ПРОТОКОЛ " + ClientProtocol.VERSION,
                 w * 0.5f, h * 0.27f, h * 0.035f, WHITE, false, Paint.Align.CENTER);
 
@@ -455,7 +457,9 @@ public final class GameView extends View {
 
         if (!started) {
             if (action == MotionEvent.ACTION_UP) {
-                if (y < h * 0.58f) startGame(x < w * 0.5f ? 1 : 3);
+                if (x > w * 0.76f && y < h * 0.22f) {
+                    getContext().startActivity(new Intent(getContext(), AccountActivity.class));
+                } else if (y < h * 0.58f) startGame(x < w * 0.5f ? 1 : 3);
                 else startGame(5);
                 invalidate();
             }

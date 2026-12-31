@@ -2,6 +2,12 @@ plugins {
     id "com.android.application"
 }
 
+def gradleString = { value ->
+    '"' + value.toString().replace('\\', '\\\\').replace('"', '\\"') + '"'
+}
+def supabaseUrl = project.findProperty("SUPABASE_URL") ?: System.getenv("SUPABASE_URL") ?: ""
+def supabasePublishableKey = project.findProperty("SUPABASE_PUBLISHABLE_KEY") ?: System.getenv("SUPABASE_PUBLISHABLE_KEY") ?: ""
+
 android {
     namespace "com.litestrike.mobile"
     compileSdk 35
@@ -16,6 +22,8 @@ android {
         targetSdk 35
         versionCode 1
         versionName "0.1.0"
+        buildConfigField "String", "SUPABASE_URL", gradleString(supabaseUrl)
+        buildConfigField "String", "SUPABASE_PUBLISHABLE_KEY", gradleString(supabasePublishableKey)
     }
 
     flavorDimensions += "edition"
