@@ -20,7 +20,8 @@ public final class AccountActivity extends Activity {
     private TextView status;
     private Button signIn;
     private Button register;
-    private Button signOut;\n    private Button refresh;
+    private Button signOut;
+    private Button refresh;
 
     @Override protected void onCreate(Bundle state) {
         super.onCreate(state);
@@ -40,7 +41,8 @@ public final class AccountActivity extends Activity {
         signIn = button("ВОЙТИ");
         register = button("СОЗДАТЬ АККАУНТ");
         signOut = button("ВЫЙТИ ИЗ АККАУНТА");
-        root.addView(signIn); root.addView(register); root.addView(signOut);
+        refresh = button("ПРОВЕРИТЬ ОНЛАЙН-СЕССИЮ");
+        root.addView(signIn); root.addView(register); root.addView(signOut); root.addView(refresh);
         status = label("", 14, Color.rgb(205, 220, 235), false);
         status.setPadding(0, dp(12), 0, dp(12));
         root.addView(status);
@@ -49,7 +51,9 @@ public final class AccountActivity extends Activity {
         offline.setOnClickListener(v -> finish());
         signIn.setOnClickListener(v -> authenticate(false));
         register.setOnClickListener(v -> authenticate(true));
-        signOut.setOnClickListener(v -> signOut());\n        refresh.setOnClickListener(v -> refreshSession());
+        signOut.setOnClickListener(v -> signOut());
+        refresh.setOnClickListener(v -> refreshSession());
+        refresh.setOnClickListener(v -> refreshSession());
         if (!AuthClient.isConfigured()) {
             setAuthEnabled(false);
             status.setText("Сервер аккаунтов ещё не подключён. Для первого входа понадобится интернет. Офлайн-игра доступна без аккаунта.");
@@ -85,14 +89,28 @@ public final class AccountActivity extends Activity {
             else {
                 status.setText("Сессия сохранена на устройстве. ID игрока: " + session.userId.substring(0, 8)
                         + "… Для сетевых матчей подключись к интернету. Профиль общий для Lite и Full.");
-                signOut.setEnabled(true);\n                refresh.setEnabled(AuthClient.isConfigured());
+                signOut.setEnabled(true);
+                refresh.setEnabled(AuthClient.isConfigured());
             }
         } catch (Exception error) {
             AuthSessionStore.clear(this);
             status.setText("Сохранённая сессия повреждена. Войди снова.");
         }
     }
-    private void refreshSession() {\n        setBusy(true);\n        status.setText("Проверяем аккаунт через интернет...");\n        worker.execute(() -> {\n            try {\n                AuthClient.Result result = AuthClient.refreshSession(this);\n                runOnUiThread(() -> { setBusy(false); status.setText(result.message); });\n            } catch (Exception error) {\n                String message = error.getMessage() == null ? "Не удалось обновить сессию." : error.getMessage();\n                runOnUiThread(() -> { setBusy(false); status.setText(message); });\n            }\n        });\n    }\n    private void signOut() {
+    private void refreshSession() {
+        setBusy(true);
+        status.setText("Проверяем аккаунт через интернет...");
+        worker.execute(() -> {
+            try {
+                AuthClient.Result result = AuthClient.refreshSession(this);
+                runOnUiThread(() -> { setBusy(false); status.setText(result.message); });
+            } catch (Exception error) {
+                String message = error.getMessage() == null ? "Не удалось обновить сессию." : error.getMessage();
+                runOnUiThread(() -> { setBusy(false); status.setText(message); });
+            }
+        });
+    }
+    private void signOut() {
         setBusy(true);
         worker.execute(() -> {
             try {
@@ -105,10 +123,12 @@ public final class AccountActivity extends Activity {
     }
     private void setBusy(boolean busy) {
         boolean enabled = !busy && AuthClient.isConfigured();
-        signIn.setEnabled(enabled); register.setEnabled(enabled); signOut.setEnabled(enabled);\n        if (refresh != null) refresh.setEnabled(enabled);
+        signIn.setEnabled(enabled); register.setEnabled(enabled); signOut.setEnabled(enabled);
+        if (refresh != null) refresh.setEnabled(enabled);
     }
     private void setAuthEnabled(boolean enabled) {
         signIn.setEnabled(enabled); register.setEnabled(enabled); signOut.setEnabled(enabled);
+        if (refresh != null) refresh.setEnabled(false);
     }
     private EditText field(String hint, int inputType) {
         EditText edit = new EditText(this);

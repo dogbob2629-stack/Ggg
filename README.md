@@ -7,6 +7,10 @@ LiteStrike has two installable Android clients built from the same source code:
 
 Both clients share one account system and one game identity. A player can sign in from either client and use the same profile and rating. The variants are not separate games.
 
+## Android device compatibility
+
+The app is built as a pure-Java Android APK with `minSdk 23` (Android 6.0/API 23) and no native CPU-specific libraries, so the same APK can run on supported 32-bit and 64-bit Android devices. This includes Android phones from Redmi, POCO, Samsung, Motorola and other manufacturers that meet the Android version and hardware requirements. Lite uses a fixed low rendering budget; Full automatically reduces its render-column budget on lower-memory devices. Actual compatibility still depends on the device running Android 6.0 or newer, available memory, graphics drivers and available storage; no developer can guarantee every Android device ever made.
+
 ## Current prototype
 
 - Offline 2.5D arena prototype.

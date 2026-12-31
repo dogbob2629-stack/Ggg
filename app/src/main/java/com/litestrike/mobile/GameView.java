@@ -39,6 +39,7 @@ public final class GameView extends View {
     };
 
     private float[] depth = new float[1];
+    private final int renderColumns;
     private float playerX = 2.5f;
     private float playerY = 2.5f;
     private float playerAngle = 0f;
@@ -65,6 +66,10 @@ public final class GameView extends View {
     public GameView(Context context) {
         super(context);
         setLayerType(View.LAYER_TYPE_SOFTWARE, null);
+        android.app.ActivityManager manager = (android.app.ActivityManager)
+                context.getSystemService(Context.ACTIVITY_SERVICE);
+        int memoryClass = manager == null ? 128 : manager.getMemoryClass();
+        renderColumns = RenderProfile.maxColumns(BuildConfig.LITE_MODE, memoryClass);
         setFocusable(true);
         lastFrameTime = SystemClock.uptimeMillis();
     }
@@ -161,7 +166,7 @@ public final class GameView extends View {
         c.drawRect(0, h * 0.5f, w, h, paint);
 
         // Lite renders fewer columns to reduce CPU use; Full uses denser rays.
-        int step = BuildConfig.LITE_MODE ? Math.max(4, w / 160) : Math.max(1, w / 360);
+        int step = Math.max(1, (w + renderColumns - 1) / renderColumns);
         for (int x = 0; x < w; x += step) {
             float camera = ((x + step * 0.5f) / (float) w - 0.5f) * FOV;
             float ray = playerAngle + camera;
