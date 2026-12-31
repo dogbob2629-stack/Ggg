@@ -105,7 +105,7 @@ public final class AccountActivity extends Activity {
     }
     private void setBusy(boolean busy) {
         boolean enabled = !busy && AuthClient.isConfigured();
-        signIn.setEnabled(enabled); register.setEnabled(enabled); signOut.setEnabled(enabled);\n        if (refresh != null) refresh.setEnabled(false);\n        if (refresh != null) refresh.setEnabled(enabled);
+        signIn.setEnabled(enabled); register.setEnabled(enabled); signOut.setEnabled(enabled);\n        if (refresh != null) refresh.setEnabled(enabled);
     }
     private void setAuthEnabled(boolean enabled) {
         signIn.setEnabled(enabled); register.setEnabled(enabled); signOut.setEnabled(enabled);
