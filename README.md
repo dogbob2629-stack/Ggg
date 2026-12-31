@@ -14,42 +14,48 @@ Both clients share one account system and one game identity. A player can sign i
 - Touch controls.
 - No network is needed for offline training.
 
-## Shared account system
+## Shared username/password accounts
 
-The Android app includes email/password registration and sign-in using Supabase Auth. Both clients use the same Supabase project, so the same email account resolves to the same server-side user ID in Lite and Full.
+The Android clients use a username and password. Players do not need to enter an email address. A Supabase Edge Function securely maps the chosen username to an internal, non-deliverable authentication address; that address is never shown in the game. The service-role key stays on the server and is never included in either APK.
 
-Before account login works, configure a Supabase project:
+Both clients must use the same Supabase project. This makes the Supabase user ID the shared identity for Lite and Full.
 
-1. Create a free Supabase project.
-2. Run `supabase/migrations/001_shared_accounts.sql` in its SQL Editor.
-3. Copy the Project URL and the **publishable** key from the project's Connect dialog.
-4. Add repository variables `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` under **Settings → Secrets and variables → Actions → Variables**.
+### Backend setup
 
-For a local Gradle build, pass the same values through `-PSUPABASE_URL=...` and `-PSUPABASE_PUBLISHABLE_KEY=...`, or put them in the developer's untracked `~/.gradle/gradle.properties`.
+1. Create one Supabase project.
+2. Run supabase/migrations/001_shared_accounts.sql in the SQL Editor.
+3. Run supabase/migrations/002_username_accounts.sql in the SQL Editor.
+4. Deploy the username-auth Edge Function from supabase/functions/username-auth.
+5. Set Android build variables SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY in GitHub Actions repository variables.
 
-Until configured, offline play remains available and account login displays that the backend is not configured. Never put a Supabase secret key or service-role key in the Android app.
+For local Gradle builds, pass those same values through -PSUPABASE_URL=... and -PSUPABASE_PUBLISHABLE_KEY=..., or use the developer's untracked ~/.gradle/gradle.properties.
 
-Supabase currently lists a $0 Free plan with 50,000 monthly active users, 500 MB database space and 5 GB egress; free projects pause after one week of inactivity. This is suitable for development/testing, not a promise of always-on production hosting. See the [Supabase pricing page](https://supabase.com/pricing).
+The Edge Function uses the project's server-side SUPABASE_SERVICE_ROLE_KEY and SUPABASE_ANON_KEY environment values. Never copy a service-role key into Android, GitHub Actions build variables, or source code. The function has verify_jwt = false because it is the public registration/login entry point; it validates input and performs privileged user creation only on the server.
+
+First registration/login requires internet. The app encrypts the returned access and refresh tokens with Android Keystore and stores them locally. That lets the device retain the signed-in profile identity when offline; online matches and leaderboard access still require internet. A local cached session is not proof that a network request is authenticated until its token is refreshed or validated.
+
+Until the Supabase project and function are configured, offline play remains available and account login reports that the backend is not configured.
 
 ## Cross-client account guarantee
 
 - Lite and Full use the same Supabase project URL and publishable key.
-- Both builds use the same auth provider and profile schema.
+- Both builds use the same authentication endpoint and profile schema.
 - The server-side user ID, not the installed edition, identifies a player.
-- Passwords are sent only to the Auth HTTPS endpoint and are never saved in app preferences.
+- Passwords are sent only over HTTPS and are never saved in app preferences.
 - Access and refresh tokens are encrypted with an Android Keystore AES key before being stored locally.
 - Player rating is not writable by the client through the profile table.
 
 ## Multiplayer status
 
-The shared account foundation is present. Internet matchmaking, ranked matches, global leaderboard, real-time match authority, Bluetooth and Wi-Fi Direct sessions are still future milestones. Supabase Realtime supports authenticated low-latency Broadcast messages, but a competitive game still needs server-side match validation; clients must not be trusted to award rating or declare winners.
+The shared account foundation is present. Internet matchmaking, ranked matches, global leaderboard, real-time match authority, Bluetooth and Wi-Fi Direct sessions are still future milestones. Competitive match results and rating changes must be validated server-side; clients must not be trusted to award rating or declare winners.
 
 ## Build
 
 GitHub Actions runs unit tests and builds both variants:
 
-- `assembleLiteDebug`
-- `assembleFullDebug`
+- testLiteDebugUnitTest and testFullDebugUnitTest
+- assembleLiteDebug
+- assembleFullDebug
 
 The Lite APK is checked against the 100 MiB target. Both APKs are uploaded as separate workflow artifacts for seven days after a successful run.
 
