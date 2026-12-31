@@ -69,7 +69,8 @@ public final class MatchmakingProtocolTest {
         JSONObject wrongGame = new JSONObject(base.toString()).put("game_id", "other");
         JSONObject wrongVersion = new JSONObject(base.toString()).put("protocol_version", 2);
         JSONObject wrongType = new JSONObject(base.toString()).put("type", "arbitrary.command");
-        JSONObject missingPayload = new JSONObject(base.toString()).remove("payload");
+        JSONObject missingPayload = new JSONObject(base.toString());
+        missingPayload.remove("payload");
         assertThrows(IllegalArgumentException.class,
                 () -> MatchmakingProtocol.parseServerMessage(wrongGame.toString()));
         assertThrows(IllegalArgumentException.class,
