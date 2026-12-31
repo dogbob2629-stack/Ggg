@@ -71,3 +71,8 @@ The project uses JDK 17, Gradle 8.7 and Android SDK 35.
 After the account migrations, apply `supabase/migrations/003_matchmaking_queue.sql` in the same Supabase project. It creates a private queue-ticket table and authenticated RPCs to join, inspect and cancel a ticket. The server derives the player ID from the Supabase access token; clients cannot read or write queue rows directly. Repeated request IDs are idempotent, and a database uniqueness rule plus per-user transaction lock prevents one account from holding multiple waiting tickets.
 
 This is the database foundation only. It does not yet pair players, create rooms, run a live queue worker, or start network matches. Do not advertise online matchmaking as available until the trusted matcher and live integration are deployed and tested.
+
+
+### Server-side match pairing foundation
+
+Migration `004_matchmaking_match_claim.sql` adds a private match table and an atomic RPC for a trusted service-role worker. A worker can claim exactly two teams for a selected mode and team size (1v1 through 5v5); concurrent workers use row locks with `SKIP LOCKED`, so the same queue ticket cannot be assigned twice. The function returns player IDs and team assignments only to the trusted worker. A continuously running worker, room transport and authoritative game server are still required before online matches can be played.

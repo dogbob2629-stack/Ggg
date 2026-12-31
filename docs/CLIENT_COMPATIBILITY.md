@@ -49,3 +49,8 @@ Implemented: two Android client variants, shared username/password registration/
 Apply `supabase/migrations/003_matchmaking_queue.sql` after the two account migrations. It adds authenticated RPCs for joining, checking and cancelling a queue ticket. Tickets are keyed by the authenticated Supabase user ID, not the APK edition; Lite and Full therefore share the same queue namespace. The table is not directly readable or writable by client roles. A per-user transaction lock, idempotency key and partial unique index prevent duplicate waiting tickets.
 
 The migration is not a complete matchmaking service: no worker currently groups tickets into 1v1–5v5 rooms, assigns a match ID, or streams room events. That remains a separate server-side milestone.
+
+
+## Atomic match claiming (migration 004)
+
+Apply `supabase/migrations/004_matchmaking_match_claim.sql` after migration 003. A trusted service-role worker can atomically claim exactly 2 × team_size waiting tickets for the requested mode and create a match record, assigning two teams. Concurrent claims use `FOR UPDATE SKIP LOCKED` to avoid assigning a player twice. The RPC is not executable by anonymous or authenticated client roles. This is a match-creation primitive, not a deployed worker or live game server.
