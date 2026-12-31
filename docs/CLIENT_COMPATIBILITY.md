@@ -15,7 +15,7 @@ Lite and Full are separate Android APKs built from the same source code:
 
 ## Real shared accounts
 
-Both flavors compile the same `AuthClient` and `AuthSessionStore`. They authenticate against the same Supabase project. One email/password account therefore maps to the same server-side user ID in both clients; switching from Lite to Full does not create a second profile or a separate ladder.
+Both flavors compile the same `AuthClient` and `AuthSessionStore`. They authenticate against the same Supabase project. One username/password account therefore maps to the same server-side user ID in both clients; switching from Lite to Full does not create a second profile or a separate ladder.
 
 Passwords are not written to local storage. Access and refresh tokens are encrypted using Android Keystore before being persisted. The app uses only the Supabase publishable key; no service-role or secret key belongs in a client build.
 
@@ -33,4 +33,4 @@ Bluetooth and Wi-Fi Direct are planned as transport options for nearby private m
 
 ## Current implementation boundary
 
-Implemented: two Android client variants, shared account registration/login code, encrypted local session storage, and a shared profile schema migration. Not yet implemented: a configured live backend project, profile/rating synchronization after sign-in, online matchmaking, server-authoritative gameplay, Bluetooth or Wi-Fi Direct transport. Offline training currently works independently on each device.
+Implemented: two Android client variants, shared username/password registration/login code, encrypted local session storage, an explicit refresh-token action, and a shared profile schema migration. Not yet implemented: a configured live backend project, profile/rating synchronization after sign-in, online matchmaking, server-authoritative gameplay, Bluetooth or Wi-Fi Direct transport. Offline training currently works independently on each device.

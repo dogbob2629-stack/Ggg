@@ -35,6 +35,18 @@ public final class AuthClient {
         storeSession(context, post("functions/v1/username-auth", body, null));
         return new Result(true, "Вход выполнен. Профиль общий для Lite и Full.");
     }
+    /** Refreshes the server session and atomically stores the rotated tokens. */
+    public static Result refreshSession(Context context) throws Exception {
+        requireConfigured();
+        AuthSessionStore.Session current = AuthSessionStore.load(context);
+        if (current == null) throw new IOException("На этом устройстве нет сохранённого аккаунта.");
+        JSONObject body = new JSONObject();
+        body.put("refresh_token", current.refreshToken);
+        JSONObject refreshed = post("auth/v1/token?grant_type=refresh_token", body, null);
+        storeSession(context, refreshed);
+        return new Result(true, "Сессия подтверждена сервером и обновлена.");
+    }
+
     public static void signOut(Context context) throws Exception {
         AuthSessionStore.Session session = AuthSessionStore.load(context);
         try {

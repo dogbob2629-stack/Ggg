@@ -20,7 +20,7 @@ public final class AccountActivity extends Activity {
     private TextView status;
     private Button signIn;
     private Button register;
-    private Button signOut;
+    private Button signOut;\n    private Button refresh;
 
     @Override protected void onCreate(Bundle state) {
         super.onCreate(state);
@@ -49,7 +49,7 @@ public final class AccountActivity extends Activity {
         offline.setOnClickListener(v -> finish());
         signIn.setOnClickListener(v -> authenticate(false));
         register.setOnClickListener(v -> authenticate(true));
-        signOut.setOnClickListener(v -> signOut());
+        signOut.setOnClickListener(v -> signOut());\n        refresh.setOnClickListener(v -> refreshSession());
         if (!AuthClient.isConfigured()) {
             setAuthEnabled(false);
             status.setText("Сервер аккаунтов ещё не подключён. Для первого входа понадобится интернет. Офлайн-игра доступна без аккаунта.");
@@ -85,14 +85,14 @@ public final class AccountActivity extends Activity {
             else {
                 status.setText("Сессия сохранена на устройстве. ID игрока: " + session.userId.substring(0, 8)
                         + "… Для сетевых матчей подключись к интернету. Профиль общий для Lite и Full.");
-                signOut.setEnabled(true);
+                signOut.setEnabled(true);\n                refresh.setEnabled(AuthClient.isConfigured());
             }
         } catch (Exception error) {
             AuthSessionStore.clear(this);
             status.setText("Сохранённая сессия повреждена. Войди снова.");
         }
     }
-    private void signOut() {
+    private void refreshSession() {\n        setBusy(true);\n        status.setText("Проверяем аккаунт через интернет...");\n        worker.execute(() -> {\n            try {\n                AuthClient.Result result = AuthClient.refreshSession(this);\n                runOnUiThread(() -> { setBusy(false); status.setText(result.message); });\n            } catch (Exception error) {\n                String message = error.getMessage() == null ? "Не удалось обновить сессию." : error.getMessage();\n                runOnUiThread(() -> { setBusy(false); status.setText(message); });\n            }\n        });\n    }\n    private void signOut() {
         setBusy(true);
         worker.execute(() -> {
             try {
@@ -105,7 +105,7 @@ public final class AccountActivity extends Activity {
     }
     private void setBusy(boolean busy) {
         boolean enabled = !busy && AuthClient.isConfigured();
-        signIn.setEnabled(enabled); register.setEnabled(enabled); signOut.setEnabled(enabled);
+        signIn.setEnabled(enabled); register.setEnabled(enabled); signOut.setEnabled(enabled);\n        if (refresh != null) refresh.setEnabled(false);\n        if (refresh != null) refresh.setEnabled(enabled);
     }
     private void setAuthEnabled(boolean enabled) {
         signIn.setEnabled(enabled); register.setEnabled(enabled); signOut.setEnabled(enabled);
