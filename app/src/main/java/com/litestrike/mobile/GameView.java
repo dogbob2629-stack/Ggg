@@ -40,6 +40,7 @@ public final class GameView extends View {
 
     private float[] depth = new float[1];
     private final int renderColumns;
+    private final int frameDelayMs;
     private float playerX = 2.5f;
     private float playerY = 2.5f;
     private float playerAngle = 0f;
@@ -70,6 +71,7 @@ public final class GameView extends View {
                 context.getSystemService(Context.ACTIVITY_SERVICE);
         int memoryClass = manager == null ? 128 : manager.getMemoryClass();
         renderColumns = RenderProfile.maxColumns(BuildConfig.LITE_MODE, memoryClass);
+        frameDelayMs = RenderProfile.frameDelayMs(BuildConfig.LITE_MODE, memoryClass);
         setFocusable(true);
         lastFrameTime = SystemClock.uptimeMillis();
     }
@@ -114,7 +116,7 @@ public final class GameView extends View {
         if (paused) drawOverlay(canvas, "ПАУЗА", "Вернись в игру");
         if (gameOver) drawOverlay(canvas, resultText, "Нажми В МЕНЮ, чтобы начать заново");
 
-        if (!paused) postInvalidateDelayed(16);
+        if (!paused) postInvalidateDelayed(frameDelayMs);
     }
 
     private void drawMenu(Canvas c) {
@@ -220,7 +222,7 @@ public final class GameView extends View {
             if (Math.abs(relative) > FOV * 0.56f || distance < 0.25f) continue;
 
             float screenX = (0.5f + relative / FOV) * w;
-            int index = Math.max(0, Math.min(w, (int) screenX));
+            int index = Math.max(0, Math.min(w - 1, (int) screenX));
             if (distance > depth[index] + 0.18f) continue;
 
             float spriteH = Math.min(h * 0.9f, h * 0.64f / distance);

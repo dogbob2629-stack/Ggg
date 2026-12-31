@@ -10,4 +10,10 @@ public final class RenderProfile {
         if (memoryClassMb < 384) return 240;
         return 360;
     }
+
+    /** Target frame interval: 30 FPS for Lite/low-memory, up to 60 FPS for Full. */
+    public static int frameDelayMs(boolean lite, int memoryClassMb) {
+        if (lite || memoryClassMb < 192) return 33;
+        return 16;
+    }
 }
