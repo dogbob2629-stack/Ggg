@@ -18,6 +18,11 @@ public final class GameView extends View {
     private static final float TWO_PI = (float) (Math.PI * 2.0);
     private static final int WHITE = Color.rgb(238, 245, 255);
     private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final RectF reusableRect = new RectF();
+    private static final android.graphics.Typeface TYPEFACE_NORMAL =
+            android.graphics.Typeface.create("sans-serif", android.graphics.Typeface.NORMAL);
+    private static final android.graphics.Typeface TYPEFACE_BOLD =
+            android.graphics.Typeface.create("sans-serif", android.graphics.Typeface.BOLD);
     private final String[] map = {
             "1111111111",
             "1000000001",
@@ -149,11 +154,13 @@ public final class GameView extends View {
 
     private void drawMenuButton(Canvas c, String label, float x, float y, float w, float h) {
         paint.setColor(Color.rgb(20, 54, 75));
-        c.drawRoundRect(new RectF(x, y, x + w, y + h), 16, 16, paint);
+        reusableRect.set(x, y, x + w, y + h);
+        c.drawRoundRect(reusableRect, 16, 16, paint);
         paint.setStyle(Paint.Style.STROKE);
         paint.setStrokeWidth(2);
         paint.setColor(Color.rgb(65, 220, 255));
-        c.drawRoundRect(new RectF(x, y, x + w, y + h), 16, 16, paint);
+        reusableRect.set(x, y, x + w, y + h);
+        c.drawRoundRect(reusableRect, 16, 16, paint);
         paint.setStyle(Paint.Style.FILL);
         drawText(c, label, x + w / 2f, y + h * 0.62f, h * 0.22f, WHITE, true, Paint.Align.CENTER);
     }
@@ -233,7 +240,8 @@ public final class GameView extends View {
             float right = screenX + spriteW * 0.5f;
 
             paint.setColor(Color.rgb(95, 25, 34));
-            c.drawRoundRect(new RectF(left, top + spriteH * 0.30f, right, bottom), spriteW * 0.12f, spriteW * 0.12f, paint);
+            reusableRect.set(left, top + spriteH * 0.30f, right, bottom);
+            c.drawRoundRect(reusableRect, spriteW * 0.12f, spriteW * 0.12f, paint);
             paint.setColor(Color.rgb(210, 74, 76));
             c.drawCircle(screenX, top + spriteH * 0.18f, spriteW * 0.22f, paint);
             paint.setColor(Color.rgb(32, 38, 47));
@@ -252,13 +260,15 @@ public final class GameView extends View {
         int h = getHeight();
 
         paint.setColor(Color.argb(175, 7, 13, 22));
-        c.drawRoundRect(new RectF(16, 14, w * 0.36f, 76), 12, 12, paint);
+        reusableRect.set(16, 14, w * 0.36f, 76);
+        c.drawRoundRect(reusableRect, 12, 12, paint);
         drawText(c, "HP " + (int) health + "     SCORE " + score, 30, 39, 20, WHITE, true, Paint.Align.LEFT);
         drawText(c, "УБИЙСТВ: " + kills + "   ·   OFFLINE", 30, 63, 13, Color.rgb(85, 220, 165), true, Paint.Align.LEFT);
 
         Weapon weapon = weapons[weaponIndex];
         paint.setColor(Color.argb(180, 7, 13, 22));
-        c.drawRoundRect(new RectF(w * 0.68f, 14, w - 14, 76), 12, 12, paint);
+        reusableRect.set(w * 0.68f, 14, w - 14, 76);
+        c.drawRoundRect(reusableRect, 12, 12, paint);
         drawText(c, weapon.name, w - 28, 39, 19, Color.rgb(75, 220, 255), true, Paint.Align.RIGHT);
         drawText(c, weapon.ammo + " / " + weapon.capacity, w - 28, 63, 16, WHITE, false, Paint.Align.RIGHT);
 
@@ -287,7 +297,8 @@ public final class GameView extends View {
         drawText(c, "ПОВОРОТ — СВАЙП СПРАВА", w * 0.53f, h - 18, 12, Color.argb(185, 235, 240, 245), false, Paint.Align.CENTER);
 
         paint.setColor(Color.argb(130, 5, 10, 18));
-        c.drawRoundRect(new RectF(12, h - 52, 126, h - 14), 9, 9, paint);
+        reusableRect.set(12, h - 52, 126, h - 14);
+        c.drawRoundRect(reusableRect, 9, 9, paint);
         drawText(c, "В МЕНЮ", 69, h - 27, 14, WHITE, true, Paint.Align.CENTER);
     }
 
@@ -446,8 +457,7 @@ public final class GameView extends View {
         paint.setStyle(Paint.Style.FILL);
         paint.setColor(color);
         paint.setTextSize(size);
-        paint.setTypeface(bold ? android.graphics.Typeface.create("sans-serif", android.graphics.Typeface.BOLD)
-                : android.graphics.Typeface.create("sans-serif", android.graphics.Typeface.NORMAL));
+        paint.setTypeface(bold ? TYPEFACE_BOLD : TYPEFACE_NORMAL);
         paint.setTextAlign(align);
         c.drawText(text, x, y, paint);
     }
