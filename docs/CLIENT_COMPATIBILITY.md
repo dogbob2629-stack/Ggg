@@ -21,9 +21,17 @@ Passwords are not written to local storage. Access and refresh tokens are encryp
 
 The account screen remains optional so offline training works before a backend is configured.
 
+## Matchmaking wire contract
+
+Both editions use `MatchmakingProtocol` to create the same versioned JSON queue request. The envelope carries the shared game ID, protocol version, request ID and payload schema. A queue request selects `casual` or `ranked` and a team size from 1 to 5. The client edition is intentionally not sent as a matchmaking field, so Lite and Full cannot accidentally be split into separate queues by their APK flavor.
+
+Incoming server envelopes are checked for game ID, protocol version, a supported message type, request ID, payload presence and a 16 KiB size limit before being handed to game code. The authenticated server must identify players from the access token; it must never trust a player ID supplied in a queue payload.
+
+This is a client-side contract and validation layer, not a live multiplayer service. No network queue, lobby, authoritative match simulation or rating update is active yet.
+
 ## Online play compatibility rule
 
-When multiplayer services are implemented, both clients must use the same account identity, player profile, rating, world leaderboard, queue, matchmaking rules, room IDs and authoritative match results.
+Both clients must use the same account identity, player profile, rating, world leaderboard, queue, matchmaking rules, room IDs and authoritative match results.
 
 A client edition must never create a separate rating ladder. Players should only be separated when a future gameplay or protocol version is genuinely incompatible, not because one player installed Lite and another installed Full.
 
@@ -33,4 +41,4 @@ Bluetooth and Wi-Fi Direct are planned as transport options for nearby private m
 
 ## Current implementation boundary
 
-Implemented: two Android client variants, shared username/password registration/login code, encrypted local session storage, an explicit refresh-token action, and a shared profile schema migration. Not yet implemented: a configured live backend project, profile/rating synchronization after sign-in, online matchmaking, server-authoritative gameplay, Bluetooth or Wi-Fi Direct transport. Offline training currently works independently on each device.
+Implemented: two Android client variants, shared username/password registration/login code, encrypted local session storage, an explicit refresh-token action, a shared profile schema migration and a validated edition-neutral matchmaking message contract. Not yet implemented: a configured live backend project, profile/rating synchronization after sign-in, online matchmaking transport and service, server-authoritative gameplay, Bluetooth or Wi-Fi Direct transport. Offline training currently works independently on each device.
