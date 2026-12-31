@@ -42,3 +42,10 @@ Bluetooth and Wi-Fi Direct are planned as transport options for nearby private m
 ## Current implementation boundary
 
 Implemented: two Android client variants, shared username/password registration/login code, encrypted local session storage, an explicit refresh-token action, a shared profile schema migration and a validated edition-neutral matchmaking message contract. Not yet implemented: a configured live backend project, profile/rating synchronization after sign-in, online matchmaking transport and service, server-authoritative gameplay, Bluetooth or Wi-Fi Direct transport. Offline training currently works independently on each device.
+
+
+## Database queue foundation (migration 003)
+
+Apply `supabase/migrations/003_matchmaking_queue.sql` after the two account migrations. It adds authenticated RPCs for joining, checking and cancelling a queue ticket. Tickets are keyed by the authenticated Supabase user ID, not the APK edition; Lite and Full therefore share the same queue namespace. The table is not directly readable or writable by client roles. A per-user transaction lock, idempotency key and partial unique index prevent duplicate waiting tickets.
+
+The migration is not a complete matchmaking service: no worker currently groups tickets into 1v1–5v5 rooms, assigns a match ID, or streams room events. That remains a separate server-side milestone.
