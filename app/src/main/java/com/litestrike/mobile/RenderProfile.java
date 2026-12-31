@@ -1,6 +1,6 @@
 package com.litestrike.mobile;
 
-/** Keeps the software renderer bounded on low-memory Android phones. */
+/** Separates render quality from frame pacing on a wide range of Android devices. */
 public final class RenderProfile {
     private RenderProfile() { }
 
@@ -11,9 +11,8 @@ public final class RenderProfile {
         return 360;
     }
 
-    /** Target frame interval: 30 FPS for Lite/low-memory, up to 60 FPS for Full. */
+    /** Target 60 FPS for both editions; low memory reduces detail, not frame rate. */
     public static int frameDelayMs(boolean lite, int memoryClassMb) {
-        if (lite || memoryClassMb < 192) return 33;
         return 16;
     }
 }

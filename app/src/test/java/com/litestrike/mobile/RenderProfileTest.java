@@ -15,17 +15,12 @@ public class RenderProfileTest {
         assertEquals(360, RenderProfile.maxColumns(false, 512));
     }
 
-    @Test public void liteUsesThirtyFpsFramePacing() {
-        assertEquals(33, RenderProfile.frameDelayMs(true, 512));
-        assertEquals(33, RenderProfile.frameDelayMs(true, 64));
-    }
-
-    @Test public void lowMemoryFullUsesThirtyFpsFramePacing() {
-        assertEquals(33, RenderProfile.frameDelayMs(false, 128));
-    }
-
-    @Test public void capableFullUsesUpToSixtyFpsFramePacing() {
-        assertEquals(16, RenderProfile.frameDelayMs(false, 192));
+    @Test public void bothEditionsTargetSixtyFpsRegardlessOfMemoryClass() {
+        assertEquals(16, RenderProfile.frameDelayMs(true, 64));
+        assertEquals(16, RenderProfile.frameDelayMs(true, 512));
+        assertEquals(16, RenderProfile.frameDelayMs(false, 64));
+        assertEquals(16, RenderProfile.frameDelayMs(false, 128));
+        assertEquals(16, RenderProfile.frameDelayMs(false, 256));
         assertEquals(16, RenderProfile.frameDelayMs(false, 512));
     }
 }
