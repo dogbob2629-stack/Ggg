@@ -1,32 +1,32 @@
-# LiteStrike — лёгкая Android-версия
+# LiteStrike — two Android clients, one game
 
-Первый компактный прототип мобильного FPS на чистом Android SDK без тяжёлого игрового движка и сторонних игровых библиотек.
+LiteStrike has two installable Android clients built from the same source code:
 
-## Что есть в первой версии
+- **LiteStrike Lite** — lower rendering load for weaker devices.
+- **LiteStrike Full** — denser ray rendering and extra visual details.
 
-- Автономная 2.5D FPS-арена с ray-casting-рендерингом.
-- Тренировка против ботов с простым поведением и уроном.
-- Несколько стартовых вариантов матча: дуэль, тренировка и арена.
-- Четыре типа оружия: пистолет, автомат, снайперская винтовка и дробовик.
-- Сенсорное управление: движение, поворот камеры, стрельба, перезарядка и смена оружия.
-- Нет обязательного интернета, аккаунтов или дополнительных разрешений.
+Both clients share the same game identity and protocol contract. They are intended to use the same player accounts, ranking, matchmaking, rooms and match servers. Installing one does not remove the other because they have separate Android application IDs.
 
-## Сборка
+## Current playable prototype
 
-В GitHub Actions workflow `Android APK` автоматически собирает `debug APK`, проверяет, что APK меньше 100 MiB, и публикует его как artifact. Сборка использует JDK 17, Gradle 8.7 и Android SDK 35.
+- Offline 2.5D FPS arena rendered with Android Canvas and ray casting.
+- Training against bots with basic movement and attacks.
+- Duel, training and arena entry points.
+- Four prototype weapon classes: pistol, rifle, sniper rifle and shotgun.
+- Touch controls for movement, looking, firing, reloading and changing weapon.
+- No network access or special device permissions are needed for offline play.
 
-Локально при установленном Android SDK и Gradle 8.7:
+## Shared-client compatibility
 
-```bash
-gradle assembleDebug
-```
+See `docs/CLIENT_COMPATIBILITY.md` for the shared protocol contract. The online backend, account sync, world ranking, cross-client matchmaking, Bluetooth and Wi-Fi Direct matches are not implemented yet. The two APKs are compatible client variants by design; they are not yet connected to a live multiplayer server.
 
-APK появится в `app/build/outputs/apk/debug/app-debug.apk`.
+## Build
 
-## Что пока не реализовано
+GitHub Actions runs unit tests and builds both variants:
 
-Сетевая игра, Bluetooth/Wi-Fi Direct комнаты, полноценные командные матчи 2×2–5×5, мировой рейтинг и редактор оружия для топ-15 — следующие отдельные этапы. Их нельзя считать готовыми в этом первом офлайн-прототипе.
+- `assembleLiteDebug`
+- `assembleFullDebug`
 
-## Лёгкая сборка
+The Lite APK is checked against the 100 MiB target. Both APKs are uploaded as separate workflow artifacts for seven days after a successful run.
 
-В приложении пока нет внешних моделей, текстур, звуковых пакетов и игровых библиотек. Фактический размер APK будет указан по результату GitHub Actions; лимит 100 MiB проверяется автоматически.
+The project uses JDK 17, Gradle 8.7 and Android SDK 35. No paid services or external game engine are required.

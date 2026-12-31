@@ -6,12 +6,39 @@ android {
     namespace "com.litestrike.mobile"
     compileSdk 35
 
+    buildFeatures {
+        buildConfig true
+    }
+
     defaultConfig {
         applicationId "com.litestrike.mobile"
         minSdk 23
         targetSdk 35
         versionCode 1
         versionName "0.1.0"
+    }
+
+    flavorDimensions += "edition"
+
+    // Two installable clients, built from the same game code and protocol.
+    // They will use the same online services when multiplayer is implemented.
+    productFlavors {
+        lite {
+            dimension "edition"
+            applicationIdSuffix ".lite"
+            versionNameSuffix "-lite"
+            buildConfigField "boolean", "LITE_MODE", "true"
+            buildConfigField "String", "CLIENT_EDITION", "\"LITE\""
+            resValue "string", "app_name", "LiteStrike Lite"
+        }
+        full {
+            dimension "edition"
+            applicationIdSuffix ".full"
+            versionNameSuffix "-full"
+            buildConfigField "boolean", "LITE_MODE", "false"
+            buildConfigField "String", "CLIENT_EDITION", "\"FULL\""
+            resValue "string", "app_name", "LiteStrike Full"
+        }
     }
 
     compileOptions {
@@ -28,4 +55,8 @@ android {
             proguardFiles getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro"
         }
     }
+}
+
+dependencies {
+    testImplementation "junit:junit:4.13.2"
 }

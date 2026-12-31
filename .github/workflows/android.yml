@@ -1,4 +1,4 @@
-name: Android APK
+name: Android clients
 
 on:
   push:
@@ -12,7 +12,7 @@ permissions:
 
 jobs:
   build:
-    name: Build debug APK
+    name: Test and build Lite + Full clients
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -35,27 +35,44 @@ jobs:
         with:
           gradle-version: "8.7"
 
-      - name: Build APK
-        run: gradle --no-daemon --stacktrace assembleDebug
+      - name: Run unit tests and build both clients
+        run: >-
+          gradle --no-daemon --stacktrace
+          testLiteDebugUnitTest
+          testFullDebugUnitTest
+          assembleLiteDebug
+          assembleFullDebug
 
-      - name: Check APK size
+      - name: Check APK files and Lite size
         shell: bash
         run: |
-          APK="app/build/outputs/apk/debug/app-debug.apk"
-          test -f "$APK"
-          SIZE=$(stat -c%s "$APK")
+          LITE_APK="app/build/outputs/apk/lite/debug/app-lite-debug.apk"
+          FULL_APK="app/build/outputs/apk/full/debug/app-full-debug.apk"
+          test -f "$LITE_APK"
+          test -f "$FULL_APK"
+          LITE_SIZE=$(stat -c%s "$LITE_APK")
+          FULL_SIZE=$(stat -c%s "$FULL_APK")
           LIMIT=$((100 * 1024 * 1024))
-          echo "APK size: $SIZE bytes"
-          if [ "$SIZE" -gt "$LIMIT" ]; then
-            echo "APK exceeds 100 MiB"
+          echo "Lite APK: $LITE_SIZE bytes"
+          echo "Full APK: $FULL_SIZE bytes"
+          if [ "$LITE_SIZE" -gt "$LIMIT" ]; then
+            echo "Lite APK exceeds 100 MiB"
             exit 1
           fi
-          echo "APK is within the 100 MiB target."
+          echo "Lite APK is within the 100 MiB target."
 
-      - name: Upload APK artifact
+      - name: Upload Lite APK
         uses: actions/upload-artifact@v4
         with:
-          name: LiteStrike-debug-apk
-          path: app/build/outputs/apk/debug/app-debug.apk
+          name: LiteStrike-Lite-debug
+          path: app/build/outputs/apk/lite/debug/app-lite-debug.apk
+          if-no-files-found: error
+          retention-days: 7
+
+      - name: Upload Full APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: LiteStrike-Full-debug
+          path: app/build/outputs/apk/full/debug/app-full-debug.apk
           if-no-files-found: error
           retention-days: 7

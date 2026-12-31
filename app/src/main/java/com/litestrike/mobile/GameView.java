@@ -47,7 +47,6 @@ public final class GameView extends View {
     private float joystickBaseX;
     private float joystickBaseY;
     private float lookLastX;
-    private float lastFrameSeconds;
     private long lastFrameTime;
     private long nextBotUpdate;
     private int score;
@@ -123,7 +122,8 @@ public final class GameView extends View {
         c.drawRect(0, h * 0.53f, w, h, paint);
 
         drawText(c, "LITESTRIKE", w * 0.5f, h * 0.19f, h * 0.105f, Color.rgb(65, 220, 255), true, Paint.Align.CENTER);
-        drawText(c, "ЛЁГКАЯ OFFLINE FPS-АРЕНА", w * 0.5f, h * 0.27f, h * 0.035f, WHITE, false, Paint.Align.CENTER);
+        drawText(c, "КЛИЕНТ " + ClientProtocol.editionLabel() + " · ПРОТОКОЛ " + ClientProtocol.VERSION,
+                w * 0.5f, h * 0.27f, h * 0.035f, WHITE, false, Paint.Align.CENTER);
 
         float bw = w * 0.24f;
         float bh = h * 0.15f;
@@ -158,7 +158,8 @@ public final class GameView extends View {
         paint.setColor(Color.rgb(35, 38, 42));
         c.drawRect(0, h * 0.5f, w, h, paint);
 
-        int step = Math.max(2, w / 240);
+        // Lite renders fewer columns to reduce CPU use; Full uses denser rays.
+        int step = BuildConfig.LITE_MODE ? Math.max(4, w / 160) : Math.max(1, w / 360);
         for (int x = 0; x < w; x += step) {
             float camera = ((x + step * 0.5f) / (float) w - 0.5f) * FOV;
             float ray = playerAngle + camera;
@@ -172,6 +173,12 @@ public final class GameView extends View {
             int b = (int) Math.min(255, shade + 25f);
             paint.setColor(Color.rgb(r, g, b));
             c.drawRect(x, top, x + step + 1, top + wallH, paint);
+
+            if (!BuildConfig.LITE_MODE && corrected < 7f) {
+                paint.setColor(Color.argb(28, 210, 235, 255));
+                c.drawLine(x, top, x, top + wallH, paint);
+            }
+
             for (int fill = x; fill < Math.min(w, x + step + 1); fill++) {
                 depth[fill] = corrected;
             }
@@ -265,7 +272,7 @@ public final class GameView extends View {
         paint.setColor(Color.argb(150, 75, 190, 225));
         c.drawCircle(baseX + joystickX * h * 0.06f, baseY + joystickY * h * 0.06f, h * 0.035f, paint);
 
-        drawControl(c, w * 0.87f, h * 0.76f, h * 0.105f, firing ? "ОГОНЬ" : "ОГОНЬ", Color.rgb(185, 55, 60));
+        drawControl(c, w * 0.87f, h * 0.76f, h * 0.105f, "ОГОНЬ", Color.rgb(185, 55, 60));
         drawControl(c, w * 0.87f, h * 0.48f, h * 0.065f, "R", Color.rgb(45, 93, 125));
         drawControl(c, w * 0.70f, h * 0.89f, h * 0.055f, "СМЕНА", Color.rgb(35, 92, 116));
         drawText(c, "ПОВОРОТ — СВАЙП СПРАВА", w * 0.53f, h - 18, 12, Color.argb(185, 235, 240, 245), false, Paint.Align.CENTER);
@@ -323,7 +330,7 @@ public final class GameView extends View {
             float dy = playerY - bot.y;
             float distance = (float) Math.sqrt(dx * dx + dy * dy);
             if (distance > 1.55f) {
-                float speed = 0.10f;
+                float speed = BuildConfig.LITE_MODE ? 0.09f : 0.12f;
                 float nx = bot.x + dx / Math.max(0.01f, distance) * speed;
                 float ny = bot.y + dy / Math.max(0.01f, distance) * speed;
                 if (!isWall(nx, bot.y)) bot.x = nx;
@@ -489,11 +496,10 @@ public final class GameView extends View {
             for (int p = 0; p < event.getPointerCount(); p++) {
                 int pointerId = event.getPointerId(p);
                 float px = event.getX(p);
-                float py = event.getY(p);
                 if (pointerId == joystickPointer) {
                     float radius = Math.max(45f, h * 0.095f);
                     joystickX = clamp((px - joystickBaseX) / radius, -1f, 1f);
-                    joystickY = clamp((py - joystickBaseY) / radius, -1f, 1f);
+                    joystickY = clamp((event.getY(p) - joystickBaseY) / radius, -1f, 1f);
                 } else if (pointerId == lookPointer) {
                     float delta = px - lookLastX;
                     playerAngle += delta * 0.008f;
