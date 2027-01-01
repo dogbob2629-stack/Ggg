@@ -78,3 +78,7 @@ The Android lobby is wired to these RPCs, but the database migration must be app
 ### Server-side match pairing foundation
 
 Migration `004_matchmaking_match_claim.sql` adds a private match table and an atomic RPC for a trusted service-role worker. A worker can claim exactly two teams for a selected mode and team size (1v1 through 5v5); concurrent workers use row locks with `SKIP LOCKED`, so the same queue ticket cannot be assigned twice. The function returns player IDs and team assignments only to the trusted worker. A continuously running worker, room transport and authoritative game server are still required before online matches can be played.
+
+### Trusted matchmaker worker
+
+The repository now includes a server-only Supabase Edge Function at `supabase/functions/matchmaker`. It calls the service-role-only claim RPC for casual/ranked queues and 1v1–5v5, with a private cron secret and a bounded batch size. Deployment and scheduling instructions are in [docs/MATCHMAKER_DEPLOYMENT.md](docs/MATCHMAKER_DEPLOYMENT.md). The function is source code only until deployed and scheduled in the Supabase project; the game room transport and authoritative match server remain future work.
