@@ -42,7 +42,7 @@ public final class GridPathfinderTest {
                 "10001",
                 "10101",
                 "10101",
-                "10001",
+                "11111",
                 "11111"
         };
         assertNull(GridPathfinder.nextStep(map, 1, 1, 3, 3));
