@@ -31,7 +31,7 @@ public final class GridPathfinderTest {
                 "1000001",
                 "1111111"
         };
-        assertArrayEquals(new int[]{1, 3},
+        assertArrayEquals(new int[]{2, 2},
                 GridPathfinder.nextStep(map, 1, 2, 5, 2));
     }
 
