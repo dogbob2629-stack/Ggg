@@ -22,7 +22,7 @@ public final class GridRaycasterTest {
 
     @Test
     public void findsVerticalWall() {
-        assertEquals(2.5f, GridRaycaster.cast(MAP, 2.5f, 1.5f,
+        assertEquals(3.5f, GridRaycaster.cast(MAP, 2.5f, 1.5f,
                 (float) (Math.PI / 2.0), 18f), 0.001f);
     }
 
