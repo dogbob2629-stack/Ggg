@@ -205,16 +205,7 @@ public final class GameView extends View {
     }
 
     private float castRay(float rayAngle) {
-        float dx = (float) Math.cos(rayAngle);
-        float dy = (float) Math.sin(rayAngle);
-        float distance = 0.04f;
-        while (distance < 18f) {
-            float x = playerX + dx * distance;
-            float y = playerY + dy * distance;
-            if (isWall(x, y)) return distance;
-            distance += 0.035f;
-        }
-        return 18f;
+        return GridRaycaster.cast(map, playerX, playerY, rayAngle, 18f);
     }
 
     private void drawBots(Canvas c) {
