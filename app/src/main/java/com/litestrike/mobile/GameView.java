@@ -345,10 +345,21 @@ public final class GameView extends View {
                 int botTileY = (int) Math.floor(bot.y);
                 int playerTileX = (int) Math.floor(playerX);
                 int playerTileY = (int) Math.floor(playerY);
-                int[] nextTile = GridPathfinder.nextStep(
-                        map, botTileX, botTileY, playerTileX, playerTileY);
-                float targetX = nextTile == null ? bot.x : nextTile[0] + 0.5f;
-                float targetY = nextTile == null ? bot.y : nextTile[1] + 0.5f;
+                if (!bot.pathCalculated || bot.pathFromX != botTileX
+                        || bot.pathFromY != botTileY || bot.pathTargetX != playerTileX
+                        || bot.pathTargetY != playerTileY) {
+                    bot.pathCalculated = true;
+                    bot.pathFromX = botTileX;
+                    bot.pathFromY = botTileY;
+                    bot.pathTargetX = playerTileX;
+                    bot.pathTargetY = playerTileY;
+                    int[] nextTile = GridPathfinder.nextStep(
+                            map, botTileX, botTileY, playerTileX, playerTileY);
+                    bot.pathNextX = nextTile == null ? botTileX : nextTile[0];
+                    bot.pathNextY = nextTile == null ? botTileY : nextTile[1];
+                }
+                float targetX = bot.pathNextX + 0.5f;
+                float targetY = bot.pathNextY + 0.5f;
                 if (botTileX == playerTileX && botTileY == playerTileY) {
                     targetX = playerX;
                     targetY = playerY;
@@ -567,6 +578,13 @@ public final class GameView extends View {
         float hp = 100f;
         long lastShot;
         boolean alive = true;
+        boolean pathCalculated;
+        int pathFromX;
+        int pathFromY;
+        int pathTargetX;
+        int pathTargetY;
+        int pathNextX;
+        int pathNextY;
 
         Bot(float x, float y) {
             this.x = x;
