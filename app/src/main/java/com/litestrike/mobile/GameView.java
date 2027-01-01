@@ -146,6 +146,8 @@ public final class GameView extends View {
         drawMenuButton(c, "ДУЭЛЬ · 1 БОТ", w * 0.5f - bw - 12, y, bw, bh);
         drawMenuButton(c, "ТРЕНИРОВКА · 3 БОТА", w * 0.5f + 12, y, bw, bh);
         drawMenuButton(c, "АРЕНА · 5 БОТОВ", w * 0.5f - bw * 0.5f, y + bh + gap, bw, bh);
+        drawMenuButton(c, "ОНЛАЙН · НАЙТИ МАТЧ",
+                w * 0.30f, h * 0.745f, w * 0.40f, h * 0.075f);
 
         drawText(c, "ЛЕВОЙ СТОРОНОЙ — ДВИЖЕНИЕ   ·   СПРАВА — ОБЗОР", w * 0.5f, h * 0.84f, h * 0.028f, Color.LTGRAY, false, Paint.Align.CENTER);
         drawText(c, "КНОПКА ОГНЯ · ПЕРЕЗАРЯДКА · СМЕНА ОРУЖИЯ", w * 0.5f, h * 0.89f, h * 0.026f, Color.LTGRAY, false, Paint.Align.CENTER);
@@ -496,8 +498,12 @@ public final class GameView extends View {
             if (action == MotionEvent.ACTION_UP) {
                 if (x > w * 0.76f && y < h * 0.22f) {
                     getContext().startActivity(new Intent(getContext(), AccountActivity.class));
+                } else if (x >= w * 0.30f && x <= w * 0.70f
+                        && y >= h * 0.745f && y <= h * 0.82f) {
+                    getContext().startActivity(
+                            new Intent(getContext(), MatchmakingActivity.class));
                 } else if (y < h * 0.58f) startGame(x < w * 0.5f ? 1 : 3);
-                else startGame(5);
+                else if (y < h * 0.74f) startGame(5);
                 invalidate();
             }
             return true;

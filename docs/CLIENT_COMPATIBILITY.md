@@ -27,7 +27,7 @@ Both editions use `MatchmakingProtocol` to create the same versioned JSON queue 
 
 Incoming server envelopes are checked for game ID, protocol version, a supported message type, request ID, payload presence and a 16 KiB size limit before being handed to game code. The authenticated server must identify players from the access token; it must never trust a player ID supplied in a queue payload.
 
-This is a client-side contract and validation layer, not a live multiplayer service. No network queue, lobby, authoritative match simulation or rating update is active yet.
+The Android main menu now opens a matchmaking lobby. The lobby uses the authenticated queue RPC client to join, poll and cancel a ticket, and it pauses polling while the activity is not visible. This remains a client-side integration: the Supabase project must be configured and migrations 001–004 applied.
 
 ## Online play compatibility rule
 
@@ -41,7 +41,7 @@ Bluetooth and Wi-Fi Direct are planned as transport options for nearby private m
 
 ## Current implementation boundary
 
-Implemented: two Android client variants, shared username/password registration/login code, encrypted local session storage, an explicit refresh-token action, a shared profile schema migration and a validated edition-neutral matchmaking message contract. Not yet implemented: a configured live backend project, profile/rating synchronization after sign-in, online matchmaking transport and service, server-authoritative gameplay, Bluetooth or Wi-Fi Direct transport. Offline training currently works independently on each device.
+Implemented: two Android client variants, shared username/password registration/login code, encrypted local session storage, an explicit refresh-token action, a shared profile schema migration, a validated edition-neutral matchmaking contract and an online lobby UI wired to queue join/status/cancel RPCs. Not yet implemented: a configured live backend project, trusted continuously running matchmaker worker, room transport, server-authoritative gameplay, global leaderboard synchronization, Bluetooth or Wi-Fi Direct transport. Offline training currently works independently on each device.
 
 
 ## Database queue foundation (migration 003)

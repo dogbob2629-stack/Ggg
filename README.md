@@ -51,7 +51,9 @@ Until the Supabase project and function are configured, offline play remains ava
 
 ## Multiplayer status
 
-The shared account foundation is present. Internet matchmaking, ranked matches, global leaderboard, real-time match authority, Bluetooth and Wi-Fi Direct sessions are still future milestones. Competitive match results and rating changes must be validated server-side; clients must not be trusted to award rating or declare winners.
+The main menu now opens an online lobby with casual/ranked selection and team sizes from 1v1 to 5v5. The lobby calls the authenticated queue RPCs to join, poll and cancel a ticket; Lite and Full deliberately send the same queue identity. Network requests run on a background thread so the game UI remains responsive.
+
+The lobby is a client integration, not a finished online game. The Supabase project and migrations must be deployed, and a trusted match worker must continuously call the service-role-only claim RPC. A room transport and authoritative game server are also required before players can actually enter a match. The screen explicitly reports that room gameplay is not yet connected. Global leaderboard, Bluetooth and Wi-Fi Direct sessions remain future milestones. Competitive match results and rating changes must be validated server-side; clients must not be trusted to award rating or declare winners.
 
 ## Build
 
@@ -70,7 +72,7 @@ The project uses JDK 17, Gradle 8.7 and Android SDK 35.
 
 After the account migrations, apply `supabase/migrations/003_matchmaking_queue.sql` in the same Supabase project. It creates a private queue-ticket table and authenticated RPCs to join, inspect and cancel a ticket. The server derives the player ID from the Supabase access token; clients cannot read or write queue rows directly. Repeated request IDs are idempotent, and a database uniqueness rule plus per-user transaction lock prevents one account from holding multiple waiting tickets.
 
-This is the database foundation only. It does not yet pair players, create rooms, run a live queue worker, or start network matches. Do not advertise online matchmaking as available until the trusted matcher and live integration are deployed and tested.
+The Android lobby is wired to these RPCs, but the database migration must be applied to the same configured Supabase project. This migration alone does not pair players, create rooms, or start network matches.
 
 
 ### Server-side match pairing foundation
