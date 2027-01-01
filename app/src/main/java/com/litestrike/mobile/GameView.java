@@ -341,11 +341,40 @@ public final class GameView extends View {
             float dy = playerY - bot.y;
             float distance = (float) Math.sqrt(dx * dx + dy * dy);
             if (distance > 1.55f) {
-                float speed = BuildConfig.LITE_MODE ? 0.09f : 0.12f;
-                float nx = bot.x + dx / Math.max(0.01f, distance) * speed;
-                float ny = bot.y + dy / Math.max(0.01f, distance) * speed;
-                if (!isWall(nx, bot.y)) bot.x = nx;
-                if (!isWall(bot.x, ny)) bot.y = ny;
+                int botTileX = (int) Math.floor(bot.x);
+                int botTileY = (int) Math.floor(bot.y);
+                int playerTileX = (int) Math.floor(playerX);
+                int playerTileY = (int) Math.floor(playerY);
+                if (!bot.pathCalculated || bot.pathFromX != botTileX
+                        || bot.pathFromY != botTileY || bot.pathTargetX != playerTileX
+                        || bot.pathTargetY != playerTileY) {
+                    bot.pathCalculated = true;
+                    bot.pathFromX = botTileX;
+                    bot.pathFromY = botTileY;
+                    bot.pathTargetX = playerTileX;
+                    bot.pathTargetY = playerTileY;
+                    int[] nextTile = GridPathfinder.nextStep(
+                            map, botTileX, botTileY, playerTileX, playerTileY);
+                    bot.pathNextX = nextTile == null ? botTileX : nextTile[0];
+                    bot.pathNextY = nextTile == null ? botTileY : nextTile[1];
+                }
+                float targetX = bot.pathNextX + 0.5f;
+                float targetY = bot.pathNextY + 0.5f;
+                if (botTileX == playerTileX && botTileY == playerTileY) {
+                    targetX = playerX;
+                    targetY = playerY;
+                }
+                float pathX = targetX - bot.x;
+                float pathY = targetY - bot.y;
+                float pathDistance = (float) Math.sqrt(pathX * pathX + pathY * pathY);
+                if (pathDistance > 0.01f) {
+                    float speed = BuildConfig.LITE_MODE ? 0.09f : 0.12f;
+                    float step = Math.min(speed, pathDistance);
+                    float nx = bot.x + pathX / pathDistance * step;
+                    float ny = bot.y + pathY / pathDistance * step;
+                    if (!isWall(nx, bot.y)) bot.x = nx;
+                    if (!isWall(bot.x, ny)) bot.y = ny;
+                }
             } else if (now - bot.lastShot > 1150) {
                 bot.lastShot = now;
                 health = Math.max(0, health - 5);
@@ -549,6 +578,13 @@ public final class GameView extends View {
         float hp = 100f;
         long lastShot;
         boolean alive = true;
+        boolean pathCalculated;
+        int pathFromX;
+        int pathFromY;
+        int pathTargetX;
+        int pathTargetY;
+        int pathNextX;
+        int pathNextY;
 
         Bot(float x, float y) {
             this.x = x;
