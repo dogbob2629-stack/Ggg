@@ -40,7 +40,7 @@ public final class GridPathfinderTest {
         String[] map = {
                 "11111",
                 "10001",
-                "10101",
+                "10111",
                 "10101",
                 "11111",
                 "11111"
