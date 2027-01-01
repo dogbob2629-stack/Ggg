@@ -25,13 +25,14 @@ public final class GridPathfinderTest {
     public void routesAroundWallInsteadOfWalkingIntoIt() {
         String[] map = {
                 "1111111",
-                "1000001",
-                "1110111",
+                "1001001",
+                "1001001",
+                "1001001",
                 "1000001",
                 "1111111"
         };
-        assertArrayEquals(new int[]{1, 1},
-                GridPathfinder.nextStep(map, 1, 3, 5, 3));
+        assertArrayEquals(new int[]{1, 3},
+                GridPathfinder.nextStep(map, 1, 2, 5, 2));
     }
 
     @Test
@@ -39,6 +40,7 @@ public final class GridPathfinderTest {
         String[] map = {
                 "11111",
                 "10001",
+                "10101",
                 "10101",
                 "10001",
                 "11111"
